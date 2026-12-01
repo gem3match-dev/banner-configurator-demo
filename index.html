@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom Banner Configurator — live pricing demo</title>
+<style>
+  :root{
+    --ink:#14161a; --muted:#6b7280; --line:#e3e6ea; --bg:#f6f7f9;
+    --accent:#1d4ed8; --accent-soft:#eef2ff; --ok:#0f7b4f; --bad:#b42318;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:18px;position:sticky;top:0;z-index:5}
+  header .brand{font-weight:700;letter-spacing:-.2px}
+  header nav{margin-left:auto;display:flex;gap:6px}
+  header nav button{border:1px solid transparent;background:none;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;color:var(--muted)}
+  header nav button.on{background:var(--accent-soft);color:var(--accent);border-color:#c7d2fe;font-weight:600}
+  main{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+  h1{font-size:26px;margin:0 0 4px;letter-spacing:-.4px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:1fr 362px;gap:22px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px;font-weight:600}
+  input[type=number],select,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  input[type=number]:focus,select:focus{outline:2px solid #c7d2fe;border-color:var(--accent)}
+  .row{display:flex;gap:12px}
+  .row>div{flex:1}
+  .field{margin-bottom:14px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;transition:.12s}
+  .opt:hover{border-color:#c7d2fe;background:#fbfcff}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .opt input{accent-color:var(--accent)}
+  .opt .nm{font-weight:600}
+  .opt .px{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;position:sticky;top:78px}
+  .sum .line{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}
+  .sum .line .k{color:var(--muted)}
+  .sum hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+  .sum .total{display:flex;justify-content:space-between;font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .sum .total small{font-size:13px;font-weight:400;color:var(--muted)}
+  .btn{display:block;width:100%;margin-top:16px;padding:13px;border:none;border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .btn:disabled{background:#c9ced6;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+  .err{background:#fef3f2;border:1px solid #fecdca;color:var(--bad);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .ok{background:#ecfdf3;border:1px solid #abefc6;color:var(--ok);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  td input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;width:100%;font-variant-numeric:tabular-nums}
+  .adm-actions{display:flex;gap:10px;margin-top:14px}
+  .adm-actions button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+  .adm-actions button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .badge{display:inline-block;background:#ecfdf3;color:var(--ok);border:1px solid #abefc6;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Banner Configurator</span>
+  <span class="badge">working demo</span>
+  <nav>
+    <button id="tab-order" class="on">Order page</button>
+    <button id="tab-admin">Admin panel</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ ORDER PAGE ============ -->
+  <section id="view-order">
+    <h1>Custom banners, priced as you type</h1>
+    <p class="sub">Enter a size, pick a material and finishing. The price updates on every keystroke &mdash; no page reload, no quote request.</p>
+
+    <div class="grid">
+      <div>
+        <div class="card" style="margin-bottom:18px">
+          <h2>1 &middot; Size</h2>
+          <div class="row">
+            <div class="field">
+              <label for="w">Width (mm)</label>
+              <input type="number" id="w" value="2000" min="1" step="10">
+            </div>
+            <div class="field">
+              <label for="h">Height (mm)</label>
+              <input type="number" id="h" value="800" min="1" step="10">
+            </div>
+          </div>
+          <div class="hint" id="size-hint"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <h2>2 &middot; Material</h2>
+          <div class="opts" id="mats"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <h2>3 &middot; Finishing</h2>
+          <div class="opts" id="fins"></div>
+        </div>
+
+        <div class="card">
+          <h2>4 &middot; Artwork (optional now)</h2>
+          <label class="btn ghost" for="art" style="text-align:center;cursor:pointer;margin:0">Choose artwork file</label>
+          <input type="file" id="art" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.tif,.tiff" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+          <div class="hint" id="art-name">No file selected.</div>
+          <div class="hint">PDF, AI, EPS, PNG, JPG or TIFF &middot; up to <span id="maxmb"></span> MB &middot; 150 dpi at the ordered size is the minimum for print</div>
+          <div id="art-msg"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sum">
+          <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:0 0 12px">Your price</h2>
+          <div id="summary-lines"></div>
+          <hr>
+          <div class="total"><span>Total</span><span id="total">&mdash;</span></div>
+          <div class="hint" id="sqm"></div>
+          <button class="btn" id="add">Add to cart</button>
+          <button class="btn ghost" id="reset">Reset</button>
+          <div id="cart-msg"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="view-admin" class="hidden">
+    <h1>Admin panel</h1>
+    <p class="sub">Everything the order page uses lives here. Edit a rate and the storefront uses it immediately &mdash; no deploy, no code change.</p>
+
+    <div class="card" style="margin-bottom:18px">
+      <h2>Materials &amp; price per m&sup2;</h2>
+      <table>
+        <thead><tr><th style="width:34%">Name</th><th style="width:26%">Rate / m&sup2;</th><th style="width:30%">Finish note</th><th style="width:10%"></th></tr></thead>
+        <tbody id="mat-rows"></tbody>
+      </table>
+      <div class="adm-actions"><button id="add-mat">+ Add material</button></div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <h2>Finishing surcharges</h2>
+      <table>
+        <thead><tr><th style="width:34%">Option</th><th style="width:26%">Surcharge</th><th style="width:30%">Basis</th><th style="width:10%"></th></tr></thead>
+        <tbody id="fin-rows"></tbody>
+      </table>
+      <div class="adm-actions"><button id="add-fin">+ Add finishing option</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Limits</h2>
+      <div class="row">
+        <div class="field"><label>Min width (mm)</label><input type="number" id="minw"></div>
+        <div class="field"><label>Max width (mm)</label><input type="number" id="maxw"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Min height (mm)</label><input type="number" id="minh"></div>
+        <div class="field"><label>Max height (mm)</label><input type="number" id="maxh"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Max artwork size (MB)</label><input type="number" id="maxmb-in"></div>
+        <div class="field"><label>Currency</label><input type="text" id="cur-in"></div>
+      </div>
+      <div class="adm-actions">
+        <button class="primary" id="save">Save changes</button>
+        <button id="revert">Revert to defaults</button>
+      </div>
+      <div id="adm-msg"></div>
+      <p class="note"><b>How this maps to your PHP/MySQL stack.</b> In production these three tables replace <code>localStorage</code>: <code>materials(id,name,rate_per_m2,note,active)</code>, <code>finishing(id,name,surcharge,basis,active)</code> and <code>settings(key,value)</code> for the limits. The order page becomes one <code>GET /api/config</code> on load plus a <code>POST /api/quote</code> that returns the same arithmetic shown here, so the price a customer sees is the price the server charges. Saving in this panel is one <code>UPDATE</code> per row.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+   Single source of truth. In production this object is the response
+   of GET /api/config (PHP reading MySQL). Here it is seeded from
+   localStorage so the admin edits survive a reload in the demo.
+------------------------------------------------------------------ */
+const DEFAULTS = {
+  currency: '£',
+  minW: 300, maxW: 10000,
+  minH: 300, maxH: 5000,
+  maxArtMB: 25,
+  materials: [
+    { id:'m1', name:'13oz PVC-free banner', rate: 8.50,  note:'indoor / short term outdoor', active:true },
+    { id:'m2', name:'510gsm heavy PVC',     rate: 11.20, note:'outdoor, 3-5 years',        active:true },
+    { id:'m3', name:'Mesh (wind pass-through)', rate: 14.00, note:'scaffolding, fencing',  active:true },
+    { id:'m4', name:'Premium blockout',     rate: 19.75, note:'double-sided jobs',        active:true }
+  ],
+  finishing: [
+    { id:'f1', name:'Hemmed edges', surcharge: 6.00,  basis:'per item',    active:true },
+    { id:'f2', name:'Pole pockets', surcharge: 9.50,  basis:'per item',    active:true },
+    { id:'f3', name:'Eyelets every 500mm', surcharge: 0.35, basis:'per eyelet', active:true }
+  ]
+};
+
+const KEY = 'banner-demo-config-v1';
+let cfg = load();
+let sel = { mat: 'm2', fin: ['f1'], w: 2000, h: 800, art: null };
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULTS);
+    const p = JSON.parse(raw);
+    // shallow merge so a new default field never breaks an old saved config
+    return Object.assign(structuredClone(DEFAULTS), p);
+  }catch(e){ return structuredClone(DEFAULTS); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(cfg)); }
+
+const money = n => cfg.currency + n.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+const $ = s => document.querySelector(s);
+const activeMats = () => cfg.materials.filter(m => m.active);
+const activeFins = () => cfg.finishing.filter(f => f.active);
+
+/* ---------------- pricing engine (the server mirrors this) ---------------- */
+function eyeletCount(wmm, hmm){
+  // one every 500mm around the perimeter, minimum 4
+  const per = Math.max(1, Math.round((2*(wmm+hmm))/500));
+  return Math.max(4, per);
+}
+function quote(){
+  const w = Number(sel.w) || 0, h = Number(sel.h) || 0;
+  const mat = cfg.materials.find(m => m.id === sel.mat) || activeMats()[0];
+  const errors = [];
+
+  if (w < cfg.minW || w > cfg.maxW) errors.push(`Width must be between ${cfg.minW} and ${cfg.maxW} mm.`);
+  if (h < cfg.minH || h > cfg.maxH) errors.push(`Height must be between ${cfg.minH} and ${cfg.maxH} mm.`);
+
+  const sqm = (w/1000) * (h/1000);
+  const base = mat ? sqm * mat.rate : 0;
+
+  const finLines = [];
+  let finTotal = 0;
+  for (const id of sel.fin){
+    const f = cfg.finishing.find(x => x.id === id);
+    if (!f) continue;
+    const qty = f.basis === 'per eyelet' ? eyeletCount(w,h) : 1;
+    const amount = f.surcharge * qty;
+    finTotal += amount;
+    finLines.push({ name: f.name, qty, unit: f.surcharge, amount, basis: f.basis });
+  }
+
+  return { w, h, sqm, mat, base, finLines, finTotal, total: base + finTotal, errors };
+}
+
+/* ---------------- render ---------------- */
+function renderOrder(){
+  const q = quote();
+  $('#w').value = sel.w;
+  $('#h').value = sel.h;
+  $('#maxmb').textContent = cfg.maxArtMB;
+
+  // materials
+  $('#mats').innerHTML = activeMats().map(m => `
+    <label class="opt ${m.id===sel.mat?'sel':''}">
+      <input type="radio" name="mat" value="${m.id}" ${m.id===sel.mat?'checked':''}>
+      <span class="nm">${m.name}</span>
+      <span class="px">${money(m.rate)} / m²</span>
+    </label>`).join('');
+
+  // finishing
+  $('#fins').innerHTML = activeFins().map(f => `
+    <label class="opt ${sel.fin.includes(f.id)?'sel':''}">
+      <input type="checkbox" value="${f.id}" ${sel.fin.includes(f.id)?'checked':''}>
+      <span class="nm">${f.name}</span>
+      <span class="px">${f.basis==='per eyelet'
+        ? money(f.surcharge)+' × '+eyeletCount(Number(sel.w)||0, Number(sel.h)||0)
+        : money(f.surcharge)+' '+f.basis}</span>
+    </label>`).join('');
+
+  // summary
+  const lines = [];
+  if (q.mat){
+    lines.push(`<div class="line"><span class="k">${q.mat.name}</span><span>${money(q.base)}</span></div>`);
+    lines.push(`<div class="line"><span class="k" style="font-size:12.5px">${q.sqm.toFixed(3)} m² × ${money(q.mat.rate)}</span><span></span></div>`);
+  }
+  for (const f of q.finLines){
+    lines.push(`<div class="line"><span class="k">${f.name}${f.basis==='per eyelet' ? ' ('+f.qty+')' : ''}</span><span>${money(f.amount)}</span></div>`);
+  }
+  $('#summary-lines').innerHTML = (q.errors.length
+    ? `<div class="err">${q.errors.join('<br>')}</div>` : lines.join(''));
+  $('#total').textContent = q.errors.length ? '—' : money(q.total);
+  $('#sqm').textContent = q.errors.length ? '' : `${q.sqm.toFixed(3)} m² total · price updates live`;
+  $('#add').disabled = q.errors.length > 0;
+
+  // size hint
+  const lvl = q.errors.length ? 'err' : 'hint';
+  $('#size-hint').innerHTML = q.errors.length
+    ? `<span style="color:var(--bad)">${q.errors[0]}</span>`
+    : `${(q.w/1000).toFixed(2)} m × ${(q.h/1000).toFixed(2)} m = <b>${q.sqm.toFixed(3)} m²</b> · allowed ${cfg.minW}–${cfg.maxW} × ${cfg.minH}–${cfg.maxH} mm`;
+
+  // bind
+  document.querySelectorAll('#mats input').forEach(i => i.onchange = () => { sel.mat = i.value; renderOrder(); });
+  document.querySelectorAll('#fins input').forEach(i => i.onchange = () => {
+    sel.fin = i.checked ? [...new Set([...sel.fin, i.value])] : sel.fin.filter(x => x !== i.value);
+    renderOrder();
+  });
+}
+
+function renderAdmin(){
+  $('#mat-rows').innerHTML = cfg.materials.map((m,ix) => `
+    <tr>
+      <td><input value="${m.name}" data-k="name" data-i="${ix}" data-t="mat"></td>
+      <td><input type="number" step="0.01" value="${m.rate}" data-k="rate" data-i="${ix}" data-t="mat"></td>
+      <td><input value="${m.note||''}" data-k="note" data-i="${ix}" data-t="mat"></td>
+      <td><button data-del="${ix}" data-t="mat" style="border:none;background:none;color:var(--bad);cursor:pointer">✕</button></td>
+    </tr>`).join('');
+
+  $('#fin-rows').innerHTML = cfg.finishing.map((f,ix) => `
+    <tr>
+      <td><input value="${f.name}" data-k="name" data-i="${ix}" data-t="fin"></td>
+      <td><input type="number" step="0.01" value="${f.surcharge}" data-k="surcharge" data-i="${ix}" data-t="fin"></td>
+      <td><select data-k="basis" data-i="${ix}" data-t="fin">
+        ${['per item','per eyelet'].map(b=>`<option ${b===f.basis?'selected':''}>${b}</option>`).join('')}
+      </select></td>
+      <td><button data-del="${ix}" data-t="fin" style="border:none;background:none;color:var(--bad);cursor:pointer">✕</button></td>
+    </tr>`).join('');
+
+  $('#minw').value = cfg.minW; $('#maxw').value = cfg.maxW;
+  $('#minh').value = cfg.minH; $('#maxh').value = cfg.maxH;
+  $('#maxmb-in').value = cfg.maxArtMB; $('#cur-in').value = cfg.currency;
+
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const ix = Number(b.dataset.del), t = b.dataset.t;
+    if (t === 'mat') cfg.materials.splice(ix,1); else cfg.finishing.splice(ix,1);
+    renderAdmin(); renderOrder();
+  });
+}
+
+/* ---------------- events ---------------- */
+$('#w').oninput = e => { sel.w = e.target.value; renderOrder(); };
+$('#h').oninput = e => { sel.h = e.target.value; renderOrder(); };
+$('#tab-order').onclick = () => {
+  $('#view-order').classList.remove('hidden'); $('#view-admin').classList.add('hidden');
+  $('#tab-order').classList.add('on'); $('#tab-admin').classList.remove('on');
+};
+$('#tab-admin').onclick = () => {
+  $('#view-admin').classList.remove('hidden'); $('#view-order').classList.add('hidden');
+  $('#tab-admin').classList.add('on'); $('#tab-order').classList.remove('on');
+  renderAdmin();
+};
+
+$('#art').onchange = e => {
+  const f = e.target.files[0];
+  const box = $('#art-msg');
+  if (!f){ sel.art = null; box.innerHTML = ''; $('#art-name').textContent = 'No file selected.'; return; }
+  const okType = /\.(pdf|ai|eps|png|jpe?g|tiff?)$/i.test(f.name);
+  const okSize = f.size <= cfg.maxArtMB * 1024 * 1024;
+  if (!okType){ box.innerHTML = '<div class="err">That file type is not accepted. Use PDF, AI, EPS, PNG, JPG or TIFF.</div>'; e.target.value=''; sel.art=null; $('#art-name').textContent='No file selected.'; return; }
+  if (!okSize){ box.innerHTML = `<div class="err">That file is ${(f.size/1048576).toFixed(1)} MB. The limit is ${cfg.maxArtMB} MB.</div>`; e.target.value=''; sel.art=null; $('#art-name').textContent='No file selected.'; return; }
+  sel.art = f;
+  $('#art-name').textContent = f.name;
+  box.innerHTML = `<div class="ok">${f.name} · ${(f.size/1048576).toFixed(2)} MB accepted.</div>`;
+};
+
+$('#reset').onclick = () => {
+  sel = { mat:'m2', fin:['f1'], w:2000, h:800, art:null };
+  $('#art').value=''; $('#art-msg').innerHTML=''; $('#cart-msg').innerHTML='';
+  renderOrder();
+};
+
+$('#add').onclick = () => {
+  const q = quote();
+  if (q.errors.length) return;
+  const ref = 'BAN-' + Date.now().toString(36).toUpperCase().slice(-6);
+  $('#cart-msg').innerHTML = `<div class="ok">Added · ${ref} · ${money(q.total)}. In a real store this posts the quote to the cart with the same numbers.</div>`;
+};
+
+$('#save').onclick = () => {
+  const read = (t, k) => [...document.querySelectorAll(`[data-t="${t}"][data-k="${k}"]`)]
+    .map(el => ({ el, v: el.type==='number' ? Number(el.value) : el.value }));
+  read('mat','name').forEach(o => cfg.materials[Number(o.el.dataset.i)].name = o.v);
+  read('mat','rate').forEach(o => cfg.materials[Number(o.el.dataset.i)].rate = o.v);
+  read('mat','note').forEach(o => cfg.materials[Number(o.el.dataset.i)].note = o.v);
+  read('fin','name').forEach(o => cfg.finishing[Number(o.el.dataset.i)].name = o.v);
+  read('fin','surcharge').forEach(o => cfg.finishing[Number(o.el.dataset.i)].surcharge = o.v);
+  read('fin','basis').forEach(o => cfg.finishing[Number(o.el.dataset.i)].basis = o.v);
+
+  cfg.minW = Number($('#minw').value); cfg.maxW = Number($('#maxw').value);
+  cfg.minH = Number($('#minh').value); cfg.maxH = Number($('#maxh').value);
+  cfg.maxArtMB = Number($('#maxmb-in').value); cfg.currency = $('#cur-in').value || '£';
+
+  save();
+  $('#adm-msg').innerHTML = '<div class="ok">Saved. The order page is already using these values — switch tabs and the quote changes.</div>';
+  renderOrder();
+};
+
+$('#revert').onclick = () => {
+  cfg = structuredClone(DEFAULTS); save(); renderAdmin(); renderOrder();
+  $('#adm-msg').innerHTML = '<div class="ok">Reverted to the shipped defaults.</div>';
+};
+
+$('#add-mat').onclick = () => {
+  cfg.materials.push({ id:'m'+Date.now(), name:'New material', rate: 10, note:'', active:true });
+  renderAdmin();
+};
+$('#add-fin').onclick = () => {
+  cfg.finishing.push({ id:'f'+Date.now(), name:'New option', surcharge: 5, basis:'per item', active:true });
+  renderAdmin();
+};
+
+/* boot */
+renderOrder();
+</script>
+</body>
+</html>
